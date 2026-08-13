@@ -1,0 +1,595 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมนักทดลองจิ๋ว</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: "Noto Sans Thai", "Tahoma", sans-serif;
+        background: linear-gradient(135deg, #dff6ff, #f0e6ff);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #263238;
+    }
+
+    .game {
+        width: 95%;
+        max-width: 750px;
+        background: white;
+        border-radius: 25px;
+        padding: 25px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+
+    h1 {
+        text-align: center;
+        color: #673ab7;
+        margin-top: 0;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #607d8b;
+    }
+
+    .status {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 20px 0;
+    }
+
+    .badge {
+        padding: 10px 15px;
+        border-radius: 15px;
+        background: #f3e5f5;
+        font-weight: bold;
+    }
+
+    .progress {
+        height: 12px;
+        background: #eeeeee;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #4caf50, #8bc34a);
+        transition: 0.4s;
+    }
+
+    .question-box {
+        background: #f8f9ff;
+        border-radius: 20px;
+        padding: 25px;
+        border-left: 6px solid #673ab7;
+    }
+
+    .level {
+        color: #ff6f00;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .question {
+        font-size: 22px;
+        font-weight: bold;
+        line-height: 1.6;
+    }
+
+    .answers {
+        display: grid;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    button {
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .answer {
+        padding: 15px;
+        border-radius: 15px;
+        background: #e3f2fd;
+        border: 2px solid #bbdefb;
+        font-size: 17px;
+        text-align: left;
+        transition: 0.2s;
+    }
+
+    .answer:hover {
+        background: #bbdefb;
+        transform: translateY(-2px);
+    }
+
+    .answer.correct {
+        background: #c8e6c9;
+        border-color: #4caf50;
+    }
+
+    .answer.wrong {
+        background: #ffcdd2;
+        border-color: #f44336;
+    }
+
+    .explanation {
+        display: none;
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 15px;
+        background: #fff8e1;
+        border: 2px solid #ffcc80;
+        line-height: 1.6;
+    }
+
+    .next {
+        display: none;
+        margin: 20px auto 0;
+        padding: 14px 30px;
+        background: #673ab7;
+        color: white;
+        border-radius: 15px;
+        font-size: 17px;
+        font-weight: bold;
+    }
+
+    .next:hover {
+        background: #512da8;
+    }
+
+    .start-screen,
+    .end-screen {
+        text-align: center;
+    }
+
+    .start-btn,
+    .restart-btn {
+        padding: 16px 35px;
+        background: #4caf50;
+        color: white;
+        border-radius: 15px;
+        font-size: 19px;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+
+    .start-btn:hover,
+    .restart-btn:hover {
+        background: #388e3c;
+    }
+
+    .big-score {
+        font-size: 45px;
+        color: #673ab7;
+        font-weight: bold;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .tip {
+        margin-top: 20px;
+        padding: 12px;
+        background: #e8f5e9;
+        border-radius: 12px;
+        font-size: 14px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <!-- หน้าเริ่มเกม -->
+    <div id="startScreen" class="start-screen">
+        <h1>🧪 นักทดลองจิ๋ว 🔬</h1>
+        <p class="subtitle">
+            เกมฝึกคิดแบบนักวิทยาศาสตร์ จากโจทย์ง่ายไปหายาก
+        </p>
+
+        <div class="tip">
+            💡 อ่านสถานการณ์ให้ละเอียด แล้วเลือกคำตอบที่คิดว่าเหมาะสมที่สุด
+        </div>
+
+        <button class="start-btn" onclick="startGame()">
+            🚀 เริ่มการทดลอง
+        </button>
+    </div>
+
+    <!-- หน้าเกม -->
+    <div id="gameScreen" class="hidden">
+
+        <h1>🧪 นักทดลองจิ๋ว</h1>
+
+        <div class="status">
+            <div class="badge">
+                📋 ข้อ <span id="questionNumber">1</span>/10
+            </div>
+
+            <div class="badge">
+                ⭐ คะแนน: <span id="score">0</span>
+            </div>
+
+            <div class="badge">
+                ❤️ <span id="lives">3</span>
+            </div>
+        </div>
+
+        <div class="progress">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <div class="question-box">
+            <div id="level" class="level"></div>
+            <div id="question" class="question"></div>
+
+            <div id="answers" class="answers"></div>
+
+            <div id="explanation" class="explanation"></div>
+
+            <button id="nextBtn" class="next" onclick="nextQuestion()">
+                ข้อต่อไป ➜
+            </button>
+        </div>
+
+    </div>
+
+    <!-- หน้าจบเกม -->
+    <div id="endScreen" class="end-screen hidden">
+        <h1>🎉 จบการทดลอง!</h1>
+
+        <p>คะแนนของคุณ</p>
+        <div id="finalScore" class="big-score">0/100</div>
+
+        <p id="resultMessage"></p>
+
+        <button class="restart-btn" onclick="restartGame()">
+            🔄 เล่นอีกครั้ง
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+    // =========================
+    // ระดับง่าย
+    // =========================
+
+    {
+        level: "🟢 ระดับง่าย",
+        question: "ถ้านำก้อนน้ำแข็งวางไว้กลางห้อง เมื่อเวลาผ่านไปจะเกิดอะไรขึ้น?",
+        answers: [
+            "น้ำแข็งจะละลายเป็นน้ำ",
+            "น้ำแข็งจะกลายเป็นหิน",
+            "น้ำแข็งจะหนักขึ้น",
+            "น้ำแข็งจะกลายเป็นโลหะ"
+        ],
+        correct: 0,
+        explanation: "น้ำแข็งได้รับความร้อนจากสิ่งแวดล้อม จึงเปลี่ยนสถานะจากของแข็งเป็นของเหลว"
+    },
+
+    {
+        level: "🟢 ระดับง่าย",
+        question: "นักเรียนต้องการดูว่าวัตถุชิ้นใดลอยน้ำ สิ่งใดควรทำเป็นอันดับแรก?",
+        answers: [
+            "นำวัตถุไปทดลองในน้ำอย่างระมัดระวัง",
+            "โยนวัตถุทิ้ง",
+            "ทาสีวัตถุ",
+            "นำวัตถุไปตากแดด"
+        ],
+        correct: 0,
+        explanation: "การทดลองโดยตรงจะช่วยสังเกตว่าวัตถุนั้นลอยหรือจมในน้ำ"
+    },
+
+    {
+        level: "🟢 ระดับง่าย",
+        question: "ถ้าเปิดไฟฉายแล้วนำวัตถุทึบแสงมาขวาง จะเกิดอะไรขึ้นด้านหลังวัตถุ?",
+        answers: [
+            "เกิดเงา",
+            "เกิดน้ำ",
+            "เกิดเสียง",
+            "เกิดน้ำแข็ง"
+        ],
+        correct: 0,
+        explanation: "วัตถุทึบแสงกั้นการเดินทางของแสง ทำให้เกิดบริเวณที่แสงส่องไปไม่ถึง ซึ่งเรียกว่าเงา"
+    },
+
+    // =========================
+    // ระดับปานกลาง
+    // =========================
+
+    {
+        level: "🟡 ระดับปานกลาง",
+        question: "นักเรียนปลูกถั่ว 2 กระถาง โดยให้กระถาง A ได้รับแสงแดด และกระถาง B อยู่ในที่มืด หากต้องการศึกษาผลของแสง ควรทำอย่างไร?",
+        answers: [
+            "เปลี่ยนทั้งดิน น้ำ และเมล็ดให้ต่างกัน",
+            "ควบคุมปัจจัยอื่นให้เหมือนกันและเปลี่ยนเฉพาะปริมาณแสง",
+            "ไม่ต้องรดน้ำทั้งสองกระถาง",
+            "ใช้เมล็ดคนละชนิด"
+        ],
+        correct: 1,
+        explanation: "การทดลองที่ดีควรเปลี่ยนตัวแปรที่ต้องการศึกษาเพียงอย่างเดียว และควบคุมปัจจัยอื่นให้ใกล้เคียงกัน"
+    },
+
+    {
+        level: "🟡 ระดับปานกลาง",
+        question: "ต้องการเปรียบเทียบว่ากระดาษชนิดใดดูดซับน้ำได้มากที่สุด ควรวัดสิ่งใด?",
+        answers: [
+            "สีของกระดาษ",
+            "ความยาวของกระดาษเท่านั้น",
+            "ปริมาณน้ำที่กระดาษดูดซับได้",
+            "จำนวนตัวอักษรบนกระดาษ"
+        ],
+        correct: 2,
+        explanation: "สิ่งที่ต้องการเปรียบเทียบคือความสามารถในการดูดซับน้ำ จึงควรวัดปริมาณน้ำที่ถูกดูดซับ"
+    },
+
+    {
+        level: "🟡 ระดับปานกลาง",
+        question: "ถ้าต้องการทดลองว่าอุณหภูมิมีผลต่อความเร็วในการละลายน้ำตาลหรือไม่ ตัวแปรต้นคืออะไร?",
+        answers: [
+            "ชนิดของแก้ว",
+            "อุณหภูมิของน้ำ",
+            "ปริมาณน้ำตาลที่ละลาย",
+            "เวลาในการบันทึกผล"
+        ],
+        correct: 1,
+        explanation: "ตัวแปรต้นคือสิ่งที่ผู้ทดลองตั้งใจเปลี่ยน ในกรณีนี้คืออุณหภูมิของน้ำ"
+    },
+
+    {
+        level: "🟡 ระดับปานกลาง",
+        question: "ถ้าต้องการให้ผลการทดลองน่าเชื่อถือมากขึ้น ควรทำอย่างไร?",
+        answers: [
+            "ทดลองเพียงครั้งเดียว",
+            "เลือกเฉพาะผลที่ชอบ",
+            "ทดลองซ้ำหลายครั้งและเปรียบเทียบผล",
+            "ไม่ต้องบันทึกข้อมูล"
+        ],
+        correct: 2,
+        explanation: "การทดลองซ้ำช่วยลดความคลาดเคลื่อนและทำให้สามารถเปรียบเทียบผลได้ดีขึ้น"
+    },
+
+    // =========================
+    // ระดับยาก
+    // =========================
+
+    {
+        level: "🔴 ระดับยาก",
+        question: "นักเรียนพบว่าต้นถั่วที่ได้รับปุ๋ยโตเร็วกว่าต้นที่ไม่ได้รับปุ๋ย แต่ทั้งสองกลุ่มได้รับน้ำและแสงไม่เท่ากัน ข้อสรุปใดเหมาะสมที่สุด?",
+        answers: [
+            "ปุ๋ยทำให้ต้นถั่วโตเร็วแน่นอน",
+            "แสงไม่มีผลต่อการเจริญเติบโต",
+            "ยังสรุปผลของปุ๋ยไม่ได้ เพราะมีตัวแปรอื่นแตกต่างกัน",
+            "ต้นถั่วที่ไม่ได้รับปุ๋ยต้องเป็นโรค"
+        ],
+        correct: 2,
+        explanation: "เมื่อมีหลายปัจจัยแตกต่างกัน เราไม่สามารถบอกได้แน่ชัดว่าปุ๋ยเป็นสาเหตุของผลที่เกิดขึ้น"
+    },
+
+    {
+        level: "🔴 ระดับยาก",
+        question: "ทดลองปล่อยรถของเล่นลงทางลาด 3 ครั้ง ได้ระยะทาง 120, 125 และ 115 ซม. ค่าเฉลี่ยระยะทางเท่ากับเท่าไร?",
+        answers: [
+            "115 ซม.",
+            "120 ซม.",
+            "125 ซม.",
+            "360 ซม."
+        ],
+        correct: 1,
+        explanation: "ค่าเฉลี่ย = (120 + 125 + 115) ÷ 3 = 360 ÷ 3 = 120 ซม."
+    },
+
+    {
+        level: "🔴 ระดับยากมาก",
+        question: "นักเรียนต้องการพิสูจน์ว่า 'ชนิดของดินมีผลต่อการเจริญเติบโตของต้นถั่ว' การออกแบบใดเหมาะสมที่สุด?",
+        answers: [
+            "ใช้ดินต่างชนิดกัน และควบคุมชนิดเมล็ด ปริมาณน้ำ และแสงให้เหมือนกัน",
+            "ใช้ดินต่างชนิด เมล็ดต่างชนิด และให้น้ำต่างกัน",
+            "ใช้ดินชนิดเดียวแต่เปลี่ยนสีของกระถาง",
+            "ใช้ต้นถั่วเพียงต้นเดียวแล้วสรุปผล"
+        ],
+        correct: 0,
+        explanation: "ควรเปลี่ยนเฉพาะชนิดของดิน และควบคุมปัจจัยอื่นให้เหมือนกัน เพื่อให้ทราบว่าผลที่แตกต่างเกิดจากดิน"
+    }
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let lives = 3;
+let answered = false;
+
+function startGame() {
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("gameScreen").classList.remove("hidden");
+
+    currentQuestion = 0;
+    score = 0;
+    lives = 3;
+
+    updateStatus();
+    showQuestion();
+}
+
+function showQuestion() {
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("level").textContent = q.level;
+    document.getElementById("question").textContent = q.question;
+
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+
+    q.answers.forEach((answer, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "answer";
+        button.textContent = answer;
+
+        button.onclick = () => checkAnswer(index, button);
+
+        answersDiv.appendChild(button);
+    });
+
+    document.getElementById("explanation").style.display = "none";
+    document.getElementById("nextBtn").style.display = "none";
+
+    updateStatus();
+}
+
+function checkAnswer(index, button) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[currentQuestion];
+    const allButtons = document.querySelectorAll(".answer");
+
+    allButtons.forEach(btn => {
+        btn.disabled = true;
+    });
+
+    if (index === q.correct) {
+
+        button.classList.add("correct");
+
+        // คะแนนเพิ่มตามระดับความยาก
+        let points = 10;
+
+        if (currentQuestion >= 3 && currentQuestion <= 6) {
+            points = 15;
+        }
+
+        if (currentQuestion >= 7) {
+            points = 20;
+        }
+
+        score += points;
+
+    } else {
+
+        button.classList.add("wrong");
+        allButtons[q.correct].classList.add("correct");
+
+        lives--;
+
+        // แสดงคำอธิบาย
+        document.getElementById("explanation").innerHTML =
+            "💡 <b>เฉลย:</b> " + q.explanation;
+
+    }
+
+    document.getElementById("explanation").style.display = "block";
+
+    updateStatus();
+
+    if (lives <= 0) {
+        setTimeout(endGame, 1000);
+        return;
+    }
+
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion >= questions.length) {
+        endGame();
+    } else {
+        showQuestion();
+    }
+}
+
+function updateStatus() {
+
+    document.getElementById("questionNumber").textContent =
+        currentQuestion + 1;
+
+    document.getElementById("score").textContent = score;
+
+    document.getElementById("lives").textContent = lives;
+
+    const progress =
+        (currentQuestion / questions.length) * 100;
+
+    document.getElementById("progressBar").style.width =
+        progress + "%";
+}
+
+function endGame() {
+
+    document.getElementById("gameScreen").classList.add("hidden");
+    document.getElementById("endScreen").classList.remove("hidden");
+
+    document.getElementById("finalScore").textContent =
+        score + "/160";
+
+    let message = "";
+
+    if (score >= 140) {
+        message = "🏆 สุดยอด! คุณมีทักษะการคิดแบบนักวิทยาศาสตร์ยอดเยี่ยมมาก!";
+    }
+    else if (score >= 100) {
+        message = "🌟 เก่งมาก! คุณเข้าใจหลักการทดลองทางวิทยาศาสตร์ได้ดี";
+    }
+    else if (score >= 60) {
+        message = "👍 ทำได้ดี! ลองฝึกเรื่องตัวแปรและการออกแบบการทดลองเพิ่มอีกนิด";
+    }
+    else {
+        message = "🔬 ไม่เป็นไร! นักวิทยาศาสตร์ทุกคนเรียนรู้จากการทดลอง";
+    }
+
+    if (lives <= 0) {
+        message += "<br>❤️ หัวใจหมด แต่คุณยังสามารถลองใหม่ได้!";
+    }
+
+    document.getElementById("resultMessage").innerHTML = message;
+}
+
+function restartGame() {
+
+    document.getElementById("endScreen").classList.add("hidden");
+    document.getElementById("gameScreen").classList.remove("hidden");
+
+    currentQuestion = 0;
+    score = 0;
+    lives = 3;
+
+    updateStatus();
+    showQuestion();
+}
+
+</script>
+
+</body>
+</html>
+```
